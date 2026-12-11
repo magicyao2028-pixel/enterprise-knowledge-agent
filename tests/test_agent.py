@@ -7,6 +7,10 @@ from enterprise_knowledge_agent import KnowledgeAgent, KnowledgeDocument, Metada
 from enterprise_knowledge_agent.retrieval import LocalVectorAdapter, chunk_document, search_documents
 
 
+# Keep positive tests of the fixed July fixtures independent of the wall clock.
+FIXTURE_AS_OF_DATE = "2026-08-14"
+
+
 def documents():
     return [
         KnowledgeDocument(
@@ -30,7 +34,10 @@ def documents():
 
 class KnowledgeAgentTests(unittest.TestCase):
     def test_answers_with_source_citation(self):
-        result = KnowledgeAgent(documents()).ask("What evidence is required for a damaged product return?")
+        result = KnowledgeAgent(documents()).ask(
+            "What evidence is required for a damaged product return?",
+            as_of_date=FIXTURE_AS_OF_DATE,
+        )
 
         self.assertEqual(result["status"], "answered")
         self.assertEqual(result["citations"][0]["document_id"], "KB-1")
@@ -41,10 +48,12 @@ class KnowledgeAgentTests(unittest.TestCase):
     def test_local_vector_mode_is_explicit_and_deterministic(self):
         first = KnowledgeAgent(documents()).ask(
             "What evidence is required for a damaged product return?",
+            as_of_date=FIXTURE_AS_OF_DATE,
             retrieval_mode="local_vector",
         )
         second = KnowledgeAgent(documents()).ask(
             "What evidence is required for a damaged product return?",
+            as_of_date=FIXTURE_AS_OF_DATE,
             retrieval_mode="local_vector",
         )
 
@@ -57,6 +66,7 @@ class KnowledgeAgentTests(unittest.TestCase):
     def test_hybrid_mode_keeps_lexical_evidence_visible(self):
         result = KnowledgeAgent(documents()).ask(
             "How quickly should an urgent complaint be escalated?",
+            as_of_date=FIXTURE_AS_OF_DATE,
             retrieval_mode="hybrid",
         )
 
@@ -169,7 +179,10 @@ class KnowledgeAgentTests(unittest.TestCase):
         self.assertNotEqual(agent.ask("How should teams document an account rotation policy?")["status"], "blocked")
 
     def test_time_intent_selects_the_deadline_sentence(self):
-        result = KnowledgeAgent(documents()).ask("How quickly should an urgent complaint be escalated?")
+        result = KnowledgeAgent(documents()).ask(
+            "How quickly should an urgent complaint be escalated?",
+            as_of_date=FIXTURE_AS_OF_DATE,
+        )
 
         self.assertEqual(result["citations"][0]["document_id"], "KB-2")
         self.assertIn("30 minutes", result["answer"])
@@ -211,6 +224,7 @@ class KnowledgeAgentTests(unittest.TestCase):
         result = KnowledgeAgent(documents()).ask(
             "How should a complaint be escalated?",
             MetadataFilters(tags=("urgent",), updated_after="2026-07-02"),
+            as_of_date=FIXTURE_AS_OF_DATE,
         )
 
         self.assertEqual(result["status"], "answered")
