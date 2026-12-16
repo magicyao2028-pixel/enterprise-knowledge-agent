@@ -69,12 +69,19 @@ The current implementation uses deterministic lexical retrieval. Protected CLI e
 
 Requirements: Python 3.10 or later. No third-party runtime dependency is required.
 
+The first four questions use the [reviewer trial date](evidence/evidence_index.json) to replay the synthetic policies. The first answer should cite `KB-SVC-002` and include `30 minutes`. Omit `--as-of` to check sources against today's date. The 90-day age limit still applies, so older samples can return `stale_evidence`.
+
 ```bash
 python -m pip install -e .
-knowledge-agent "How quickly should an urgent complaint be escalated?"
-knowledge-agent "What evidence is required for a damaged product return?" --output answer.json
-knowledge-agent "How should a complaint be escalated?" --access-policy data/access_policy.json --principal-id customer-operations-reviewer --department "Customer Operations" --tag complaint --updated-after 2026-07-01
-knowledge-agent "What must be reviewed before AI-generated content is published?" --access-policy data/access_policy.json --principal-id content-checklist-reviewer
+knowledge-agent "How quickly should an urgent complaint be escalated?" --as-of 2026-08-17
+knowledge-agent "What evidence is required for a damaged product return?" --as-of 2026-08-17 --output answer.json
+knowledge-agent "How should a complaint be escalated?" --as-of 2026-08-17 --access-policy data/access_policy.json --principal-id customer-operations-reviewer --department "Customer Operations" --tag complaint --updated-after 2026-07-01
+knowledge-agent "What must be reviewed before AI-generated content is published?" --as-of 2026-08-17 --access-policy data/access_policy.json --principal-id content-checklist-reviewer
+```
+
+The governance examples deliberately trigger `conflicting_evidence` for the hotel ceiling and `stale_evidence` for supplier quotes in both retrieval modes.
+
+```bash
 knowledge-agent "What is the domestic travel hotel reimbursement ceiling?" --corpus data/governance_fixture.json --as-of 2026-08-14
 knowledge-agent "How many supplier quotes are required?" --corpus data/governance_fixture.json --as-of 2026-08-14 --max-source-age-days 90
 knowledge-agent "How many supplier quotes are required?" --corpus data/governance_fixture.json --as-of 2026-08-14 --max-source-age-days 90 --retrieval-mode hybrid
@@ -91,7 +98,7 @@ knowledge-agent-eval --queries data/evaluation_queries_m6.json --json-output rep
 To run without installation:
 
 ```bash
-PYTHONPATH=src python -m enterprise_knowledge_agent.cli "How is AIGC content reviewed?"
+PYTHONPATH=src python -m enterprise_knowledge_agent.cli "How is AIGC content reviewed?" --as-of 2026-08-17
 ```
 
 To view the static prototype locally:

@@ -12,8 +12,8 @@
 
 ```bash
 PYTHONPATH=src python -m unittest discover -s tests -v
-PYTHONPATH=src python -m enterprise_knowledge_agent.cli "How quickly should an urgent complaint be escalated?"
-PYTHONPATH=src python -m enterprise_knowledge_agent.cli "How quickly should an urgent complaint be escalated?" --access-policy data/access_policy.json --principal-id customer-operations-reviewer
+PYTHONPATH=src python -m enterprise_knowledge_agent.cli "How quickly should an urgent complaint be escalated?" --as-of 2026-08-17
+PYTHONPATH=src python -m enterprise_knowledge_agent.cli "How quickly should an urgent complaint be escalated?" --as-of 2026-08-17 --access-policy data/access_policy.json --principal-id customer-operations-reviewer
 PYTHONPATH=src python -m enterprise_knowledge_agent.evaluation_cli
 PYTHONPATH=src python -m enterprise_knowledge_agent.trial_cli
 PYTHONPATH=src python -m enterprise_knowledge_agent.evaluation_cli --retrieval-mode lexical
